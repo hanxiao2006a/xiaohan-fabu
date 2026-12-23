@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>晓寒发布 v1.0.0</title>
+<title>晓寒发布 v1.0.1</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#f4f6f8;font-size:16px;line-height:1.55;padding-bottom:76px}
@@ -17,19 +17,24 @@ label{display:block;font-size:14px;margin:10px 0 4px;opacity:.92}
 input,textarea,select{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:10px 12px;font-size:16px}
 textarea{min-height:96px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
-.btn{position:relative;overflow:hidden;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:16px;padding:10px 16px;cursor:pointer}
-.btn:active{transform:scale(.98)}
-.btn.primary{background:linear-gradient(90deg,#b23532,#e59654);border:none;font-weight:700}
+/* 按钮特效：样板 3 号水晶玻璃拟态（半透明磨砂+高光描边），保留涟漪反馈 */
+.btn{position:relative;overflow:hidden;min-height:48px;border-radius:12px;color:#fff;font-size:16px;padding:10px 16px;cursor:pointer;
+background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.10));
+border:1px solid rgba(255,255,255,.55);
+backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65);
+transition:transform .2s ease,box-shadow .2s ease}
+.btn:active{transform:scale(.97);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.primary{background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,217,160,.28) 55%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.75);font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .btn.small{min-height:44px;font-size:14px;padding:8px 12px}
-.btn.beam{border:none;background:rgba(255,255,255,.14)}
-.btn.beam::before{content:"";position:absolute;inset:-2px;border-radius:14px;padding:2px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,#ffd9a0 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 2.6s linear infinite;pointer-events:none}
-@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
-@keyframes beam{to{--a:360deg}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.btn{background:linear-gradient(160deg,rgba(94,117,142,.88),rgba(23,28,36,.88))}
+.btn.primary{background:linear-gradient(160deg,rgba(214,164,168,.92),rgba(94,117,142,.92))}}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(4);opacity:0}}
 nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 nav.tabs button{flex:1;min-width:96px}
-nav.tabs button.on{background:#f4e6d2;color:#171c24;font-weight:700}
+nav.tabs button.on{background:linear-gradient(160deg,rgba(244,230,210,.95),rgba(244,230,210,.75));color:#171c24;font-weight:700;border-color:rgba(255,255,255,.9)}
 .plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .plat .p{border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px;cursor:pointer;min-height:64px}
 .plat .p.on{background:rgba(244,230,210,.92);color:#171c24}
@@ -51,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 </style></head><body>
 <div id="bg"></div>
 <div class="wrap">
-<header><div class="logo">晓寒发布</div><div class="ver">v1.0.0 · 一键同步发布台（半自动）</div>
+<header><div class="logo">晓寒发布</div><div class="ver">v1.0.1 · 一键同步发布台（半自动）</div>
 <button class="btn small" id="btnShare">一键分享</button>
 <button class="btn small" id="btnAuthor">联系作者</button></header>
 <nav class="tabs" id="tabs">
@@ -81,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <button class="btn" id="btnCheck">敏感词粗检</button></div>
 <div id="toolOut"></div></div>
 <div class="card"><h2>2 · 选平台</h2><div class="plat" id="platPick"></div>
-<button class="btn primary beam" id="btnGen" style="width:100%;margin-top:14px">一键生成各平台发布卡片</button>
+<button class="btn primary" id="btnGen" style="width:100%;margin-top:14px">一键生成各平台发布卡片</button>
 <p class="warn">诚实说明：各平台不开放个人发布 API，本工具不能替你直发。下面每张卡片：复制文案 → 打开上传页 → 在平台上传视频粘贴发布 → 回来点「已发布」。</p></div>
 <div id="cards"></div>
 <div class="card hidden" id="finishCard"><h2>3 · 收尾</h2>
@@ -118,6 +123,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <tr><td>Ctrl+Enter</td><td>生成各平台发布卡片</td></tr>
 <tr><td>Alt+1~7</td><td>切换页面（发布台/草稿/历史/平台/工具/设置/帮助）</td></tr>
 <tr><td>Ctrl+↑ / Ctrl+↓</td><td>上滑 / 下滑一屏</td></tr></table>
+<h3>更新内容说明 v1.0.1</h3><p>按钮特效换成按钮样板 3 号「水晶玻璃拟态」：全 app 按钮半透明磨砂+高光描边（旧 WebView 不支持磨砂时自动降级半透明底色），保留涟漪点击反馈；去掉原流光边框。功能不变。</p>
 <h3>更新内容说明 v1.0.0</h3><p>首版：内容编辑与封面/视频预览、9 平台适配卡片、发布状态流转、草稿箱与历史归档、标签库、标题变体、敏感词粗检、平台增删启停、JSON 导入导出、胶片流水背景、快捷键、开发者文档、一键分享。</p>
 <p>联系作者 QQ：710013903（点右上「联系作者」复制；三连右键该按钮打开开发者文档，触屏双指三击）</p>
 </div></section>
@@ -601,8 +607,8 @@ function switchTab(name){["pub","drafts","history","platforms","tools","settings
 $("tab-"+n).classList.toggle("hidden",n!==name)});
 Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-tab")===name)})}
 function showDlg(html){$("dlgBody").innerHTML=html;var d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
-var DEV_LOG="晓寒发布开发者文档\n版本 v1.0.0（2026-12-24）\n开发进度：\n- v1.0.0 首版：发布台半自动流程、9 平台适配、草稿/历史、标签库、标题变体、敏感词粗检、平台管理、JSON 导入导出、胶片背景、快捷键、一键分享。\n诚实边界：无平台发布 API，不直发、不绕过登录与风控。";
-function sharePanel(){var text="晓寒发布 v1.0.0：一键同步发布台，填一次内容适配抖音/快手/小红书/视频号等平台。联系作者 QQ 710013903";
+var DEV_LOG="晓寒发布开发者文档\n版本 v1.0.1（2026-12-24）\n开发进度：\n- v1.0.1 按钮特效换样板 3 号水晶玻璃拟态（半透明磨砂+高光描边，无 backdrop-filter 降级半透明底色），保留涟漪，去流光边框。\n- v1.0.0 首版：发布台半自动流程、9 平台适配、草稿/历史、标签库、标题变体、敏感词粗检、平台管理、JSON 导入导出、胶片背景、快捷键、一键分享。\n诚实边界：无平台发布 API，不直发、不绕过登录与风控。";
+function sharePanel(){var text="晓寒发布 v1.0.1：一键同步发布台，填一次内容适配抖音/快手/小红书/视频号等平台。联系作者 QQ 710013903";
 var plats=["微信","QQ","今日头条","抖音","快手","视频号","小红书","百度网盘","微云","阿里云盘","夸克网盘","迅雷网盘","115网盘"];
 showDlg("<h2>一键分享</h2><p>网页端无法直接投稿到这些平台，点任意平台复制分享文案，再到对应 App 粘贴；或用系统分享。</p>"+
 plats.map(function(p){return '<button class="btn small" data-share="'+p+'">'+p+'</button>'}).join(" ")+
