@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>晓寒发布 v1.0.0</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0d1117;color:#f4f6f8;font-size:16px;line-height:1.55;padding-bottom:76px}
+#bg{position:fixed;inset:0;z-index:-2;background:linear-gradient(135deg,#171c24,#5e758e 55%,#d6a4a8)}
+#bg canvas{width:100%;height:100%;display:block}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;letter-spacing:1px}
+.ver{font-size:14px;opacity:.85}
+.card{background:rgba(13,17,23,.78);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:16px;margin:14px 0;backdrop-filter:blur(8px)}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 8px}
+label{display:block;font-size:14px;margin:10px 0 4px;opacity:.92}
+input,textarea,select{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:10px 12px;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.btn{position:relative;overflow:hidden;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:16px;padding:10px 16px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(90deg,#b23532,#e59654);border:none;font-weight:700}
+.btn.small{min-height:44px;font-size:14px;padding:8px 12px}
+.btn.beam{border:none;background:rgba(255,255,255,.14)}
+.btn.beam::before{content:"";position:absolute;inset:-2px;border-radius:14px;padding:2px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,#ffd9a0 82%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 2.6s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes beam{to{--a:360deg}}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav.tabs button{flex:1;min-width:96px}
+nav.tabs button.on{background:#f4e6d2;color:#171c24;font-weight:700}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.plat .p{border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px;cursor:pointer;min-height:64px}
+.plat .p.on{background:rgba(244,230,210,.92);color:#171c24}
+.plat .p b{display:block;font-size:17px}.plat .p span{font-size:13px;opacity:.85}
+.count{font-size:13px;opacity:.85;text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:#ffd9a0;font-size:14px}.ok{color:#9fe8b1}
+pre.out{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.35);border-radius:10px;padding:12px;font-size:15px}
+img#coverPrev,video#vidPrev{max-width:100%;border-radius:12px;margin-top:8px;display:none}
+.item{border-top:1px solid rgba(255,255,255,.2);padding:10px 0}
+#scrollbar{position:fixed;right:12px;bottom:14px;display:flex;gap:8px;z-index:50}
+#scrollbar button{width:52px;height:52px;border-radius:50%;font-size:20px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#f4e6d2;color:#171c24;padding:10px 18px;border-radius:999px;display:none;z-index:60;font-weight:600;max-width:92vw;text-align:center}
+dialog{border:none;border-radius:16px;max-width:92vw;width:640px;background:#171c24;color:#f4f6f8;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid rgba(255,255,255,.2);padding:7px;text-align:left}
+.hidden{display:none!important}
+@media(max-width:640px){.logo{font-size:22px}.wrap{padding:10px}nav.tabs button{min-width:30%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="bg"></div>
+<div class="wrap">
+<header><div class="logo">晓寒发布</div><div class="ver">v1.0.0 · 一键同步发布台（半自动）</div>
+<button class="btn small" id="btnShare">一键分享</button>
+<button class="btn small" id="btnAuthor">联系作者</button></header>
+<nav class="tabs" id="tabs">
+<button class="btn on" data-tab="pub">发布台</button>
+<button class="btn" data-tab="drafts">草稿箱</button>
+<button class="btn" data-tab="history">历史记录</button>
+<button class="btn" data-tab="platforms">平台管理</button>
+<button class="btn" data-tab="tools">文案工具</button>
+<button class="btn" data-tab="settings">设置</button>
+<button class="btn" data-tab="help">帮助</button>
+</nav>
+<section id="tab-pub">
+<div class="card"><h2>1 · 填一次内容</h2>
+<label>标题 <span class="count" id="titleCount"></span></label>
+<input id="fTitle" placeholder="视频标题">
+<label>文案</label><textarea id="fBody" placeholder="正文文案"></textarea>
+<label>标签（空格或逗号分隔，不用写 #）</label>
+<input id="fTags" placeholder="如：古风 仙侠 抖音">
+<div id="tagLib"></div>
+<div class="row"><div><label>封面图</label><input type="file" id="fCover" accept="image/*"><img id="coverPrev" alt="封面预览"></div>
+<div><label>视频文件（只读元信息，本机预览）</label><input type="file" id="fVideo" accept="video/*"><div id="vidInfo" class="count" style="text-align:left"></div><video id="vidPrev" controls playsinline></video></div></div>
+<label>计划发布时间（到点本地提醒，页面开着才有效）</label>
+<input type="datetime-local" id="fWhen">
+<div class="row" style="margin-top:12px">
+<button class="btn" id="btnSaveDraft">存草稿 Ctrl+S</button>
+<button class="btn" id="btnVariants">生成标题变体</button>
+<button class="btn" id="btnCheck">敏感词粗检</button></div>
+<div id="toolOut"></div></div>
+<div class="card"><h2>2 · 选平台</h2><div class="plat" id="platPick"></div>
+<button class="btn primary beam" id="btnGen" style="width:100%;margin-top:14px">一键生成各平台发布卡片</button>
+<p class="warn">诚实说明：各平台不开放个人发布 API，本工具不能替你直发。下面每张卡片：复制文案 → 打开上传页 → 在平台上传视频粘贴发布 → 回来点「已发布」。</p></div>
+<div id="cards"></div>
+<div class="card hidden" id="finishCard"><h2>3 · 收尾</h2>
+<button class="btn primary" id="btnArchive" style="width:100%">全部处理完，归档到历史记录</button></div>
+</section>
+<section id="tab-drafts" class="hidden"><div class="card"><h2>草稿箱</h2><div id="draftList"></div></div></section>
+<section id="tab-history" class="hidden"><div class="card"><h2>历史记录</h2><div id="histList"></div></div></section>
+<section id="tab-platforms" class="hidden"><div class="card"><h2>平台管理</h2><div id="platList"></div>
+<h3>新增平台</h3><div class="row"><input id="npName" placeholder="平台名"><input id="npUrl" placeholder="上传页 https://…"></div>
+<div class="row"><input id="npTitle" type="number" placeholder="标题字数上限" value="30"><input id="npTags" type="number" placeholder="标签上限" value="10"></div>
+<button class="btn" id="btnAddPlat" style="margin-top:10px">添加平台</button></div></section>
+<section id="tab-tools" class="hidden"><div class="card"><h2>文案工具</h2>
+<h3>常用标签库（点一下加入当前标签）</h3><div id="tagLib2"></div>
+<label>新增常用标签</label><div class="row"><input id="newTag" placeholder="如：独立开发"><button class="btn" id="btnAddTag">加入标签库</button></div>
+<h3>扫码入口</h3><p>手机浏览器扫码打开平台页（需 https 页面与摄像头权限）：</p>
+<button class="btn" id="btnScan">调用摄像头扫码</button>
+<input id="scanManual" placeholder="扫不了时手动粘贴链接"><button class="btn small" id="btnScanOpen">打开粘贴的链接</button>
+<video id="scanVid" class="hidden" style="width:100%;border-radius:12px" playsinline></video><div id="scanOut"></div>
+</div></section>
+<section id="tab-settings" class="hidden"><div class="card"><h2>设置</h2>
+<label>背景胶片配色</label><select id="bgSel"></select>
+<h3>数据</h3><div class="row"><button class="btn" id="btnExport">导出 JSON</button>
+<label class="btn" style="text-align:center">导入 JSON<input type="file" id="fImport" accept=".json" class="hidden"></label></div>
+<h3>本机配对码</h3><p>单人工具无员工账号系统。此码仅用于你自己核对设备，生成后 10 分钟有效，不联网、不登录任何平台。</p>
+<button class="btn" id="btnPair">生成配对码</button><div id="pairOut"></div>
+<h3>通知</h3><button class="btn" id="btnNotify">开启计划提醒通知</button><div id="notifyOut"></div>
+</div></section>
+<section id="tab-help" class="hidden"><div class="card"><h2>帮助</h2>
+<p><b>诚实边界：</b>抖音、快手、小红书、视频号等平台不开放个人发布 API，纯网页无法真一键直发，也不能绕过登录、验证码和平台风控。晓寒发布是半自动发布台：内容填一次，按各平台规则自动适配标题字数与标签，逐个打开创作者中心上传页并复制文案，你在平台页上传视频、粘贴、点发布，再回来标记状态。谁承诺「全自动直发」谁就是在骗你或违规代发，有封号风险。</p>
+<h3>流程</h3><p>填内容 → 选平台 → 生成卡片 → 每卡复制标题/文案/标签 → 打开上传页 → 平台发布 → 点已发布 → 归档历史。</p>
+<h3>快捷键</h3><table>
+<tr><th>键</th><th>功能</th></tr>
+<tr><td>Ctrl+S</td><td>存草稿</td></tr>
+<tr><td>Ctrl+Enter</td><td>生成各平台发布卡片</td></tr>
+<tr><td>Alt+1~7</td><td>切换页面（发布台/草稿/历史/平台/工具/设置/帮助）</td></tr>
+<tr><td>Ctrl+↑ / Ctrl+↓</td><td>上滑 / 下滑一屏</td></tr></table>
+<h3>更新内容说明 v1.0.0</h3><p>首版：内容编辑与封面/视频预览、9 平台适配卡片、发布状态流转、草稿箱与历史归档、标签库、标题变体、敏感词粗检、平台增删启停、JSON 导入导出、胶片流水背景、快捷键、开发者文档、一键分享。</p>
+<p>联系作者 QQ：710013903（点右上「联系作者」复制；三连右键该按钮打开开发者文档，触屏双指三击）</p>
+</div></section>
+</div>
+<div id="scrollbar"><button class="btn" id="btnUp" aria-label="上滑">↑</button><button class="btn" id="btnDown" aria-label="下滑">↓</button></div>
+<div id="toast"></div>
+<dialog id="dlg"><div id="dlgBody"></div><button class="btn" id="dlgClose" style="margin-top:12px">关闭</button></dialog>
+<script>
+/* gradient-bg.js — 电影胶片级动态渐变背景组件（零依赖，流水褶皱版）
+   用法：
+     GradientBG.mount(document.body);        // 挂载为全屏背景（或传任意容器元素）
+     GradientBG.set(0);                      // 切换到第 0 组（0..9），平滑过渡
+     GradientBG.next(); GradientBG.prev();   // 上一组 / 下一组
+     GradientBG.current();                   // 当前组序号
+     GradientBG.palettes;                    // 10 组配色数据
+     GradientBG.onChange = function(i, p){}  // 切换回调（可选）
+   选项（mount 第二个参数，可选）：
+     { index: 0,          // 初始组
+       card: true,        // 是否画中央圆角亮卡片（原视频效果）；纯背景用 false
+       speed: 1 }         // 流动速度倍率
+     GradientBG.setCard({x,y,w,h,r})  // 卡片位置（相对容器 0..1，左上原点，r 为圆角 px）
+   说明：10 组色值全部为 X 原视频（1620x1080）画面底部标注值，逐帧读出校准；
+   原视频顺序 Parisian Dawn 为 01、Seoul Afterglow 为 10，本组件沿用上一版顺序（Nordic Winter 起）。
+   原理：WebGL fragment shader——多层正弦波 + fbm 噪声域扭曲生成竖向丝绸褶皱光带，
+   像流水/幕布一样缓慢横向流动，4 色按明暗映射（左亮→右暗）；卡片内亮色渐变、
+   卡片外同色系深色氛围+柔和光束；切换时颜色逐帧插值过渡。
+   无 WebGL 时自动降级 canvas 2D（竖向波纹光带近似）。
+   性能：分辨率上限（像素比≤1.25、最长边≤1920），页面不可见自动暂停，移动端友好。
+   颗粒与暗角由 gradient-bg.css 提供。 */
+(function (global) {
+  'use strict';
+
+  var PALETTES = [
+    { en: 'Nordic Winter', zh: '北欧冬日', colors: ['#EFF4F6', '#9CB8C6', '#335B5E', '#0D171C'] },
+    { en: 'Tokyo Midnight', zh: '东京午夜', colors: ['#F4E6D2', '#E59654', '#1F6E6A', '#0A1114'] },
+    { en: 'California Haze', zh: '加州雾霭', colors: ['#FCE3C4', '#E08266', '#6A587B', '#181722'] },
+    { en: 'Hong Kong 1962', zh: '香港1962', colors: ['#F7DFC2', '#B23532', '#265952', '#120A0A'] },
+    { en: 'Arrakis Gold', zh: '厄拉科斯金', colors: ['#FAF0DC', '#E2AF6F', '#9E5B34', '#1A130F'] },
+    { en: 'Ocean Solitude', zh: '海洋孤独', colors: ['#EAF3F5', '#78B0BE', '#244A73', '#07111F'] },
+    { en: 'Silver Gelatin', zh: '银盐胶片', colors: ['#F4F3EE', '#BAB8B1', '#545558', '#0D0E10'] },
+    { en: 'Roman Afternoon', zh: '罗马午后', colors: ['#FAF1E1', '#D97B54', '#5E6B47', '#1C1612'] },
+    { en: 'Seoul Afterglow', zh: '首尔余晖', colors: ['#F2EDF6', '#D47B9E', '#3A589C', '#0C1020'] },
+    { en: 'Parisian Dawn', zh: '巴黎黎明', colors: ['#F8F2EC', '#D6A4A8', '#5E758E', '#171C24'] }
+  ];
+
+  function hexToRgb(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  var VERT = [
+    'attribute vec2 aPos;',
+    'void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }'
+  ].join('\n');
+
+  var FRAG = [
+    'precision highp float;',
+    'uniform vec2 uRes;',
+    'uniform float uTime;',
+    'uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;',
+    'uniform vec4 uCard;   // x,y,w,h 相对坐标（左上原点）',
+    'uniform float uRadius; // 圆角（相对高度）',
+    'uniform float uCardOn;',
+    '',
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+    'float noise(vec2 p){',
+    '  vec2 i = floor(p), f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash(i), hash(i + vec2(1,0)), u.x),',
+    '             mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), u.x), u.y);',
+    '}',
+    'float fbm(vec2 p){',
+    '  float v = 0.0, a = 0.55;',
+    '  for(int i = 0; i < 4; i++){ v += a * noise(p); p = p * 2.03 + vec2(17.3, 9.1); a *= 0.5; }',
+    '  return v;',
+    '}',
+    '// 4 色明暗映射：左亮（高光）→ 主色 → 过渡 → 深底',
+    'vec3 ramp(float t){',
+    '  vec3 c = mix(uC0, uC1, smoothstep(0.02, 0.46, t));',
+    '  c = mix(c, uC2, smoothstep(0.46, 0.80, t));',
+    '  c = mix(c, uC3, smoothstep(0.80, 1.04, t));',
+    '  return c;',
+    '}',
+    'float sdRoundBox(vec2 p, vec2 b, float r){',
+    '  vec2 q = abs(p) - b + r;',
+    '  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;',
+    '}',
+    '',
+    'void main(){',
+    '  vec2 uv = gl_FragCoord.xy / uRes;          // y 向上',
+    '  float aspect = uRes.x / uRes.y;',
+    '  float t = uTime;',
+    '  vec2 p = vec2(uv.x * aspect, uv.y);',
+    '',
+    '  // —— 流水域扭曲：噪声缓慢漂移，把竖向光带揉成丝绸褶皱 ——',
+    '  float w1 = fbm(vec2(p.x * 1.35 + t * 0.045, p.y * 1.05 - t * 0.028));',
+    '  float w2 = fbm(vec2(p.x * 2.6 - t * 0.06,  p.y * 1.7  + t * 0.035) + w1 * 1.6);',
+    '  float sway = sin(uv.y * 2.6 + t * 0.32 + w1 * 3.0) * 0.012;',
+    '  float fx = uv.x + (w1 - 0.5) * 0.09 + (w2 - 0.5) * 0.035 + sway;',
+    '',
+    '  // —— 竖向褶皱光带：多层正弦，缓慢横向流动 ——',
+    '  float ph1 = fx * 20.0 + w2 * 3.2 - t * 0.42;',
+    '  float ph2 = fx * 43.0 + w1 * 4.5 - t * 0.66;',
+    '  float ph3 = fx * 8.5  + w1 * 4.0  - t * 0.22;',
+    '  float fold = sin(ph1) * 0.62 + sin(ph2) * 0.24 + sin(ph3) * 0.55;',
+    '  float shade = 0.95 + fold * 0.058;',
+    '  // 褶皱脊线高光：细亮线，像丝绸反光',
+    '  float ridge = pow(max(0.0, sin(ph1 + 1.35)), 18.0) * 0.075',
+    '              + pow(max(0.0, sin(ph2 + 1.35)), 26.0) * 0.04;',
+    '',
+    '  // —— 卡片内：亮色流水渐变 ——',
+    '  vec3 inside = ramp(fx * 1.02 - 0.03) * shade;',
+    '  inside += uC0 * ridge * smoothstep(0.15, 0.75, uv.x); // 右半褶皱更明显（同原视频）',
+    '  inside *= 0.96 + 0.08 * uv.y;                          // 上方略亮',
+    '',
+    '  // —— 卡片外：同色系深色氛围 + 柔和竖向光束 ——',
+    '  float beam = pow(0.5 + 0.5 * sin(fx * 9.0 + w1 * 5.0 - t * 0.20), 3.0);',
+    '  vec3 outside = mix(uC3, uC2, 0.35 + 0.45 * w2);',
+    '  outside += uC1 * beam * 0.22;',
+    '  outside += uC0 * ridge * 0.5;',
+    '  outside *= 0.82 + 0.30 * shade;',
+    '  outside = mix(outside, uC3 * 0.72, smoothstep(0.55, 1.0, distance(uv, vec2(0.5, 0.52))));',
+    '',
+    '  vec3 col = outside;',
+    '  if (uCardOn > 0.5) {',
+    '    // 卡片矩形（换算到 y 向上坐标系，按高度归一化算 SDF）',
+    '    vec2 cMin = vec2(uCard.x, 1.0 - uCard.y - uCard.w);',
+    '    vec2 cSize = vec2(uCard.z, uCard.w);',
+    '    vec2 cp = (uv - cMin - cSize * 0.5) * vec2(aspect, 1.0);',
+    '    vec2 half_ = cSize * 0.5 * vec2(aspect, 1.0);',
+    '    float d = sdRoundBox(cp, half_, uRadius);',
+    '    float aa = 1.6 / uRes.y;',
+    '    float mask = 1.0 - smoothstep(-aa, aa, d);',
+    '    // 卡片投影：外侧近处压暗',
+    '    float shadow = (1.0 - mask) * (1.0 - smoothstep(0.0, 0.045, d)) * 0.35;',
+    '    col = mix(col * (1.0 - shadow), inside, mask);',
+    '    // 卡片描边微光',
+    '    float edge = (1.0 - smoothstep(0.0, aa * 2.2, abs(d))) * 0.22;',
+    '    col += uC0 * edge;',
+    '  } else {',
+    '    col = inside * 0.92 + outside * 0.18;',
+    '  }',
+    '',
+    '  // 胶片颗粒（shader 内细颗粒，与 CSS 颗粒叠加）',
+    '  float grain = hash(gl_FragCoord.xy + fract(t) * 371.0) - 0.5;',
+    '  col += grain * 0.028;',
+    '  // 暗角',
+    '  col *= 1.0 - 0.32 * smoothstep(0.45, 1.05, distance(uv, vec2(0.5)));',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  var state = {
+    mounted: false, wrap: null, canvas: null,
+    gl: null, prog: null, uni: {}, ctx2d: null,
+    index: 0, raf: 0, running: false, t0: 0, speed: 1,
+    from: null, to: null, transStart: 0, transDur: 1400,
+    cur: PALETTES[0].colors.map(hexToRgb),
+    card: { x: 0.06, y: 0.15, w: 0.88, h: 0.47, r: 28 },
+    cardOn: true
+  };
+
+  function resize() {
+    if (!state.canvas) return;
+    var rect = state.wrap.getBoundingClientRect();
+    var dpr = Math.min(global.devicePixelRatio || 1, 1.25);
+    var w = Math.max(2, Math.round(rect.width * dpr));
+    var h = Math.max(2, Math.round(rect.height * dpr));
+    var maxSide = 1920, m = Math.max(w, h);
+    if (m > maxSide) { w = Math.round(w * maxSide / m); h = Math.round(h * maxSide / m); }
+    if (state.canvas.width !== w || state.canvas.height !== h) {
+      state.canvas.width = w;
+      state.canvas.height = h;
+      if (state.gl) state.gl.viewport(0, 0, w, h);
+    }
+  }
+
+  function updateColors(now) {
+    if (state.from && state.to) {
+      var t = Math.min(1, (now - state.transStart) / state.transDur);
+      var e = easeInOut(t);
+      for (var i = 0; i < 4; i++) {
+        for (var c = 0; c < 3; c++) {
+          state.cur[i][c] = lerp(state.from[i][c], state.to[i][c], e);
+        }
+      }
+      if (t >= 1) { state.from = null; state.to = null; }
+    }
+  }
+
+  function drawGL(now) {
+    var gl = state.gl, u = state.uni;
+    gl.useProgram(state.prog);
+    gl.uniform2f(u.uRes, state.canvas.width, state.canvas.height);
+    gl.uniform1f(u.uTime, (now - state.t0) / 1000 * state.speed);
+    for (var i = 0; i < 4; i++) {
+      var c = state.cur[i];
+      gl.uniform3f(u['uC' + i], c[0] / 255, c[1] / 255, c[2] / 255);
+    }
+    var rect = state.wrap.getBoundingClientRect();
+    gl.uniform4f(u.uCard, state.card.x, state.card.y, state.card.w, state.card.h);
+    gl.uniform1f(u.uRadius, rect.height ? state.card.r / rect.height : 0.03);
+    gl.uniform1f(u.uCardOn, state.cardOn ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // 无 WebGL 降级：2D 竖向波纹光带 + 横向明暗映射
+  function draw2D(now) {
+    var ctx = state.ctx2d, w = state.canvas.width, h = state.canvas.height;
+    if (!w || !h) return;
+    var t = (now - state.t0) / 1000 * state.speed;
+    function css(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
+    var g = ctx.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, css(state.cur[0], 1));
+    g.addColorStop(0.46, css(state.cur[1], 1));
+    g.addColorStop(0.8, css(state.cur[2], 1));
+    g.addColorStop(1, css(state.cur[3], 1));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    var bands = 46;
+    for (var i = 0; i < bands; i++) {
+      var bx = (i / bands + Math.sin(t * 0.07 + i * 1.7) * 0.012) * w;
+      var bw = w / bands * (1.6 + Math.sin(i * 2.3 + t * 0.11) * 0.7);
+      var light = i % 2 === 0;
+      var bg = ctx.createLinearGradient(bx - bw, 0, bx + bw, 0);
+      bg.addColorStop(0, 'rgba(255,255,255,0)');
+      bg.addColorStop(0.5, light ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.12)');
+      bg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      for (var y = 0; y <= h; y += h / 12) {
+        var xo = Math.sin(y / h * 4.2 + t * 0.35 + i * 0.9) * w * 0.008;
+        if (y === 0) ctx.moveTo(bx - bw + xo, y); else ctx.lineTo(bx - bw + xo, y);
+      }
+      for (var y2 = h; y2 >= 0; y2 -= h / 12) {
+        var xo2 = Math.sin(y2 / h * 4.2 + t * 0.35 + i * 0.9) * w * 0.008;
+        ctx.lineTo(bx + bw + xo2, y2);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (state.cardOn) {
+      // 卡外压暗，突出中央亮卡
+      ctx.fillStyle = css(state.cur[3], 0.55);
+      var cx = state.card.x * w, cy = state.card.y * h;
+      var cw = state.card.w * w, ch = state.card.h * h, r = state.card.r;
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.moveTo(cx + r, cy);
+      ctx.arcTo(cx + cw, cy, cx + cw, cy + ch, r);
+      ctx.arcTo(cx + cw, cy + ch, cx, cy + ch, r);
+      ctx.arcTo(cx, cy + ch, cx, cy, r);
+      ctx.arcTo(cx, cy, cx + cw, cy, r);
+      ctx.closePath();
+      ctx.fill('evenodd');
+    }
+  }
+
+  function loop(now) {
+    if (!state.running) return;
+    updateColors(now);
+    if (state.gl) drawGL(now); else draw2D(now);
+    state.raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (state.running) return;
+    state.running = true;
+    state.raf = requestAnimationFrame(loop);
+  }
+  function stop() {
+    state.running = false;
+    if (state.raf) cancelAnimationFrame(state.raf);
+  }
+
+  function initGL(canvas) {
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { antialias: false, alpha: false }) ||
+           canvas.getContext('experimental-webgl', { antialias: false, alpha: false });
+    } catch (e) { gl = null; }
+    if (!gl) return false;
+    function shader(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    }
+    var vs = shader(gl.VERTEX_SHADER, VERT);
+    var fs = shader(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return false;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    state.gl = gl;
+    state.prog = prog;
+    ['uRes', 'uTime', 'uC0', 'uC1', 'uC2', 'uC3', 'uCard', 'uRadius', 'uCardOn'].forEach(function (name) {
+      state.uni[name] = gl.getUniformLocation(prog, name);
+    });
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();
+      state.gl = null;
+      state.ctx2d = canvas.getContext('2d');
+    });
+    return true;
+  }
+
+  var GradientBG = {
+    palettes: PALETTES,
+    onChange: null,
+
+    mount: function (el, opts) {
+      opts = opts || {};
+      if (state.mounted) return GradientBG;
+      var host = el || document.body;
+      var wrap = document.createElement('div');
+      wrap.className = 'gradient-bg';
+      if (host === document.body) {
+        wrap.style.position = 'fixed';
+        wrap.style.zIndex = '-1';
+      }
+      var canvas = document.createElement('canvas');
+      var grain = document.createElement('div');
+      grain.className = 'gb-grain';
+      var vig = document.createElement('div');
+      vig.className = 'gb-vignette';
+      wrap.appendChild(canvas);
+      wrap.appendChild(grain);
+      wrap.appendChild(vig);
+      if (host.firstChild) host.insertBefore(wrap, host.firstChild);
+      else host.appendChild(wrap);
+      state.wrap = wrap;
+      state.canvas = canvas;
+      state.mounted = true;
+      state.t0 = performance.now();
+      if (typeof opts.index === 'number') {
+        state.index = ((opts.index % 10) + 10) % 10;
+        state.cur = PALETTES[state.index].colors.map(hexToRgb);
+      }
+      if (opts.card === false) state.cardOn = false;
+      if (typeof opts.speed === 'number' && opts.speed > 0) state.speed = opts.speed;
+      if (!initGL(canvas)) state.ctx2d = canvas.getContext('2d');
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop(); else start();
+      });
+      start();
+      return GradientBG;
+    },
+
+    setCard: function (card) {
+      if (!card) return GradientBG;
+      ['x', 'y', 'w', 'h', 'r'].forEach(function (k) {
+        if (typeof card[k] === 'number') state.card[k] = card[k];
+      });
+      state.cardOn = true;
+      return GradientBG;
+    },
+
+    set: function (i) {
+      var idx = ((i % 10) + 10) % 10;
+      if (idx === state.index && !state.to) return GradientBG;
+      state.from = state.cur.map(function (c) { return c.slice(); });
+      state.to = PALETTES[idx].colors.map(hexToRgb);
+      state.transStart = performance.now();
+      state.index = idx;
+      if (typeof GradientBG.onChange === 'function') {
+        GradientBG.onChange(idx, PALETTES[idx]);
+      }
+      return GradientBG;
+    },
+    next: function () { return GradientBG.set(state.index + 1); },
+    prev: function () { return GradientBG.set(state.index - 1); },
+    current: function () { return state.index; }
+  };
+
+  global.GradientBG = GradientBG;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+function initBg(){try{var idx=+LS.get("bg",3);GradientBG.mount(document.getElementById("bg"),{index:idx,card:false,speed:0.7});
+var sel=document.getElementById("bgSel");sel.innerHTML=GradientBG.palettes.map(function(p,i){return '<option value="'+i+'">'+(p.zh||p.en||("配色"+(i+1)))+'</option>'}).join("");
+sel.value=idx;sel.onchange=function(){GradientBG.set(+sel.value);LS.set("bg",+sel.value)}}catch(e){}}
+</script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var LS={get:function(k,d){try{var v=localStorage.getItem("xhfb_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+set:function(k,v){try{localStorage.setItem("xhfb_"+k,JSON.stringify(v))}catch(e){}}};
+var DEF_PLATFORMS=[
+{id:"douyin",name:"抖音",url:"https://creator.douyin.com/creator-micro/content/upload",titleMax:30,tagMax:10,on:true,note:""},
+{id:"kuaishou",name:"快手",url:"https://cp.kuaishou.com/article/publish/video",titleMax:50,tagMax:10,on:true,note:""},
+{id:"xiaohongshu",name:"小红书",url:"https://creator.xiaohongshu.com/publish/publish",titleMax:20,tagMax:10,on:true,note:""},
+{id:"shipinhao",name:"视频号",url:"https://channels.weixin.qq.com/platform/post/create",titleMax:30,tagMax:10,on:true,note:""},
+{id:"bilibili",name:"B站",url:"https://member.bilibili.com/platform/upload/video/frame",titleMax:80,tagMax:12,on:true,note:""},
+{id:"toutiao",name:"今日头条",url:"https://mp.toutiao.com/profile_v4/xigua/upload-video",titleMax:30,tagMax:10,on:true,note:""},
+{id:"weibo",name:"微博",url:"https://weibo.com",titleMax:140,tagMax:10,on:true,note:""},
+{id:"youtube",name:"YouTube",url:"https://studio.youtube.com",titleMax:100,tagMax:15,on:true,note:""},
+{id:"tiktok",name:"TikTok",url:"https://www.tiktok.com/upload",titleMax:150,tagMax:10,on:true,note:""}];
+var SENSITIVE=["加微信","加QQ","私聊我","刷单","兼职赚钱","日赚","躺赚","稳赚","包过","代写","外挂","破解版","免费领","点击链接","扫码领红包","赌博","博彩","贷款秒批","无抵押","减肥药","壮阳","偏方","根治","100%有效","国家级","最高级","第一品牌"];
+var state={platforms:LS.get("platforms",DEF_PLATFORMS),drafts:LS.get("drafts",[]),history:LS.get("history",[]),
+tags:LS.get("tags",["古风","仙侠","AI视频","独立开发","软件教程","晓寒出品"]),sel:{},cards:[],curId:null};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parseTags(s){return String(s||"").split(/[\s,，#]+/).map(function(x){return x.trim()}).filter(Boolean)}
+function adapt(content,p){var title=(content.title||"").trim();var cut=title.length>p.titleMax;
+var t=cut?title.slice(0,p.titleMax):title;var tags=parseTags(content.tags).slice(0,p.tagMax);
+var tagStr=tags.map(function(x){return "#"+x}).join(" ");
+var body=(content.body||"").trim();var full=[t,body,tagStr].filter(Boolean).join("\n");
+return{platformId:p.id,name:p.name,url:p.url,title:t,titleCut:cut,body:body,tags:tags,tagStr:tagStr,full:full,status:"待发布"}}
+function variants(title){title=(title||"").trim();if(!title)return[];
+return[title,"【必看】"+title,title+"，看完你就懂了","第1集｜"+title,title+"（附教程）","为什么"+title+"？","手把手教你："+title]}
+function checkSensitive(text){return SENSITIVE.filter(function(w){return String(text||"").indexOf(w)>=0})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2200)}
+function copyText(s){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast("已复制")},function(){fallbackCopy(s)})}else fallbackCopy(s)}
+function fallbackCopy(s){var ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制")}catch(e){toast("复制失败，请长按手动复制")}ta.remove()}
+function content(){return{title:$("fTitle").value,body:$("fBody").value,tags:$("fTags").value,when:$("fWhen").value}}
+function fillContent(c){$("fTitle").value=c.title||"";$("fBody").value=c.body||"";$("fTags").value=c.tags||"";$("fWhen").value=c.when||"";updCount()}
+function updCount(){$("titleCount").textContent=$("fTitle").value.length+" 字"}
+function saveAll(){LS.set("platforms",state.platforms);LS.set("drafts",state.drafts);LS.set("history",state.history);LS.set("tags",state.tags)}
+function renderPlatPick(){$("platPick").innerHTML=state.platforms.filter(function(p){return p.on}).map(function(p){
+return '<div class="p'+(state.sel[p.id]?" on":"")+'" data-pid="'+p.id+'"><b>'+esc(p.name)+'</b><span>标题≤'+p.titleMax+'字 · 标签≤'+p.tagMax+(p.note?" · "+esc(p.note):"")+'</span></div>'}).join("")||"<p>没有启用的平台，去平台管理开启。</p>";
+Array.prototype.forEach.call($("platPick").children,function(el){el.onclick=function(){var id=el.getAttribute("data-pid");state.sel[id]=!state.sel[id];renderPlatPick()}})}
+function renderCards(){$("cards").innerHTML=state.cards.map(function(c,i){
+return '<div class="card"><h2>'+esc(c.name)+' <span class="ok">'+esc(c.status)+'</span></h2>'+
+(c.titleCut?'<p class="warn">标题已按 '+esc(c.name)+' 上限截断</p>':"")+
+'<pre class="out">'+esc(c.full)+'</pre><div class="row">'+
+'<button class="btn small" data-act="ct" data-i="'+i+'">复制标题</button>'+
+'<button class="btn small" data-act="cb" data-i="'+i+'">复制文案+标签</button>'+
+'<button class="btn small" data-act="cg" data-i="'+i+'">复制标签</button></div>'+
+'<div class="row" style="margin-top:8px"><button class="btn primary" data-act="open" data-i="'+i+'">打开'+esc(c.name)+'上传页</button>'+
+'<button class="btn" data-act="done" data-i="'+i+'">标记已发布</button></div></div>'}).join("");
+$("finishCard").classList.toggle("hidden",!state.cards.length);
+Array.prototype.forEach.call($("cards").querySelectorAll("button"),function(b){b.onclick=function(){
+var c=state.cards[+b.getAttribute("data-i")],a=b.getAttribute("data-act");
+if(a==="ct")copyText(c.title);else if(a==="cb")copyText([c.body,c.tagStr].filter(Boolean).join("\n"));
+else if(a==="cg")copyText(c.tagStr);
+else if(a==="open"){c.status="已打开";window.open(c.url,"_blank");renderCards()}
+else if(a==="done"){c.status="已发布";renderCards();toast(c.name+" 已标记发布")}}})}
+function genCards(){var c=content();if(!c.title.trim()){toast("先填标题");return}
+var ps=state.platforms.filter(function(p){return p.on&&state.sel[p.id]});
+if(!ps.length){toast("先选至少一个平台");return}
+state.cards=ps.map(function(p){return adapt(c,p)});renderCards();toast("已生成 "+state.cards.length+" 张发布卡片")}
+function saveDraft(){var c=content();if(!c.title.trim()){toast("标题为空，不存草稿");return}
+if(state.curId){var d=state.drafts.filter(function(x){return x.id===state.curId})[0];if(d)Object.assign(d,c,{time:Date.now()})}
+else{state.curId="d"+Date.now();state.drafts.unshift(Object.assign({id:state.curId,time:Date.now()},c))}
+saveAll();renderDrafts();toast("草稿已保存")}
+function renderDrafts(){$("draftList").innerHTML=state.drafts.length?state.drafts.map(function(d,i){
+return '<div class="item"><b>'+esc(d.title)+'</b> <span class="count">'+new Date(d.time).toLocaleString()+'</span><div class="row"><button class="btn small" data-d="load" data-i="'+i+'">载入</button><button class="btn small" data-d="del" data-i="'+i+'">删除</button></div></div>'}).join(""):"<p>草稿箱是空的。</p>";
+bindList($("draftList"),"data-d",function(a,i){if(a==="load"){state.curId=state.drafts[i].id;fillContent(state.drafts[i]);switchTab("pub");toast("已载入草稿")}
+else{state.drafts.splice(i,1);saveAll();renderDrafts()}})}
+function renderHistory(){$("histList").innerHTML=state.history.length?state.history.map(function(h,i){
+return '<div class="item"><b>'+esc(h.title)+'</b> <span class="count">'+new Date(h.time).toLocaleString()+'</span><div>'+h.results.map(function(r){return esc(r.name)+"："+esc(r.status)}).join(" · ")+'</div><div class="row"><button class="btn small" data-h="again" data-i="'+i+'">再发一次</button><button class="btn small" data-h="del" data-i="'+i+'">删除</button></div></div>'}).join(""):"<p>还没有发布记录。</p>";
+bindList($("histList"),"data-h",function(a,i){if(a==="again"){fillContent(state.history[i]);state.curId=null;switchTab("pub")}else{state.history.splice(i,1);saveAll();renderHistory()}})}
+function bindList(el,attr,fn){Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){b.onclick=function(){fn(b.getAttribute(attr),+b.getAttribute("data-i"))}})}
+function renderPlatforms(){$("platList").innerHTML=state.platforms.map(function(p,i){
+return '<div class="item"><b>'+esc(p.name)+'</b> 标题≤'+p.titleMax+' 标签≤'+p.tagMax+'<br><span class="count" style="text-align:left">'+esc(p.url)+'</span>'+
+'<div class="row"><input data-note="'+i+'" placeholder="账号备注" value="'+esc(p.note||"")+'">'+
+'<button class="btn small" data-p="toggle" data-i="'+i+'">'+(p.on?"停用":"启用")+'</button>'+
+'<button class="btn small" data-p="open" data-i="'+i+'">打开上传页</button>'+
+'<button class="btn small" data-p="del" data-i="'+i+'">删除</button></div></div>'}).join("");
+bindList($("platList"),"data-p",function(a,i){var p=state.platforms[i];
+if(a==="toggle")p.on=!p.on;else if(a==="open"){window.open(p.url,"_blank");return}else state.platforms.splice(i,1);
+saveAll();renderPlatforms();renderPlatPick()});
+Array.prototype.forEach.call($("platList").querySelectorAll("[data-note]"),function(inp){inp.onchange=function(){state.platforms[+inp.getAttribute("data-note")].note=inp.value;saveAll();renderPlatPick()}})}
+function renderTags(){var html=state.tags.map(function(t){return '<button class="btn small" data-tag="'+esc(t)+'">#'+esc(t)+'</button>'}).join(" ");
+$("tagLib").innerHTML=html;$("tagLib2").innerHTML=html;
+Array.prototype.forEach.call(document.querySelectorAll("[data-tag]"),function(b){b.onclick=function(){
+var cur=parseTags($("fTags").value),t=b.getAttribute("data-tag");if(cur.indexOf(t)<0)cur.push(t);$("fTags").value=cur.join(" ");toast("已加 #"+t)}})}
+function switchTab(name){["pub","drafts","history","platforms","tools","settings","help"].forEach(function(n){
+$("tab-"+n).classList.toggle("hidden",n!==name)});
+Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-tab")===name)})}
+function showDlg(html){$("dlgBody").innerHTML=html;var d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+var DEV_LOG="晓寒发布开发者文档\n版本 v1.0.0（2026-12-24）\n开发进度：\n- v1.0.0 首版：发布台半自动流程、9 平台适配、草稿/历史、标签库、标题变体、敏感词粗检、平台管理、JSON 导入导出、胶片背景、快捷键、一键分享。\n诚实边界：无平台发布 API，不直发、不绕过登录与风控。";
+function sharePanel(){var text="晓寒发布 v1.0.0：一键同步发布台，填一次内容适配抖音/快手/小红书/视频号等平台。联系作者 QQ 710013903";
+var plats=["微信","QQ","今日头条","抖音","快手","视频号","小红书","百度网盘","微云","阿里云盘","夸克网盘","迅雷网盘","115网盘"];
+showDlg("<h2>一键分享</h2><p>网页端无法直接投稿到这些平台，点任意平台复制分享文案，再到对应 App 粘贴；或用系统分享。</p>"+
+plats.map(function(p){return '<button class="btn small" data-share="'+p+'">'+p+'</button>'}).join(" ")+
+'<div class="row" style="margin-top:10px"><button class="btn" id="shareSys">系统分享</button><button class="btn" id="shareCopy">复制文案</button></div>');
+Array.prototype.forEach.call($("dlgBody").querySelectorAll("[data-share]"),function(b){b.onclick=function(){copyText(text);toast("文案已复制，去"+b.getAttribute("data-share")+"粘贴")}});
+$("shareCopy").onclick=function(){copyText(text)};
+$("shareSys").onclick=function(){if(navigator.share)navigator.share({title:"晓寒发布",text:text});else copyText(text)}}
+function init(){
+Array.prototype.forEach.call($("tabs").children,function(b){b.onclick=function(){switchTab(b.getAttribute("data-tab"))}});
+$("fTitle").oninput=updCount;updCount();
+$("btnGen").onclick=genCards;$("btnSaveDraft").onclick=saveDraft;
+$("btnVariants").onclick=function(){var v=variants($("fTitle").value);
+$("toolOut").innerHTML=v.length?("<h3>标题变体（规则拼接，点一下采用）</h3>"+v.map(function(x){return '<button class="btn small" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join(" ")):"<p class='warn'>先填标题</p>";
+Array.prototype.forEach.call($("toolOut").querySelectorAll("[data-v]"),function(b){b.onclick=function(){$("fTitle").value=b.getAttribute("data-v");updCount()}})};
+$("btnCheck").onclick=function(){var c=content(),hit=checkSensitive(c.title+" "+c.body+" "+c.tags);
+$("toolOut").innerHTML=hit.length?'<p class="warn">粗检命中疑似敏感词：'+esc(hit.join("、"))+'。本地词表仅供参考，平台审核为准。</p>':'<p class="ok">粗检未命中本地词表（不保证过审，平台规则为准）。</p>'};
+$("fCover").onchange=function(){var f=this.files[0];if(f){var img=$("coverPrev");img.src=URL.createObjectURL(f);img.style.display="block"}};
+$("fVideo").onchange=function(){var f=this.files[0];if(!f)return;var v=$("vidPrev");v.src=URL.createObjectURL(f);v.style.display="block";
+v.onloadedmetadata=function(){$("vidInfo").textContent=f.name+" · "+(f.size/1048576).toFixed(1)+" MB · "+Math.round(v.duration)+" 秒 · "+v.videoWidth+"×"+v.videoHeight}};
+$("btnArchive").onclick=function(){if(!state.cards.length)return;var c=content();
+state.history.unshift(Object.assign({id:"h"+Date.now(),time:Date.now()},c,{results:state.cards.map(function(x){return{name:x.name,status:x.status}})}));
+state.cards=[];renderCards();saveAll();renderHistory();toast("已归档到历史记录")};
+$("btnAddPlat").onclick=function(){var n=$("npName").value.trim(),u=$("npUrl").value.trim();
+if(!n||!/^https?:\/\//.test(u)){toast("填平台名和 http(s) 上传页链接");return}
+state.platforms.push({id:"p"+Date.now(),name:n,url:u,titleMax:+$("npTitle").value||30,tagMax:+$("npTags").value||10,on:true,note:""});
+saveAll();renderPlatforms();renderPlatPick();toast("平台已添加")};
+$("btnAddTag").onclick=function(){var t=$("newTag").value.trim().replace(/^#/,"");if(t&&state.tags.indexOf(t)<0){state.tags.push(t);saveAll();renderTags();$("newTag").value=""}};
+$("btnExport").onclick=function(){var blob=new Blob([JSON.stringify({platforms:state.platforms,drafts:state.drafts,history:state.history,tags:state.tags},null,2)],{type:"application/json"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="晓寒发布-数据.json";a.click()};
+$("fImport").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){try{var d=JSON.parse(r.result);["platforms","drafts","history","tags"].forEach(function(k){if(d[k])state[k]=d[k]});
+saveAll();renderAll();toast("导入成功")}catch(e){toast("导入失败：文件不是有效 JSON")}};r.readAsText(f)};
+$("btnPair").onclick=function(){var code=String(Math.floor(100000+Math.random()*900000));
+LS.set("pair",{code:code,exp:Date.now()+600000});$("pairOut").innerHTML="<p>配对码 <b>"+code+"</b>，10 分钟内有效（仅本机核对，不联网登录）。</p>"};
+$("btnNotify").onclick=function(){if(!("Notification"in window)){$("notifyOut").textContent="此浏览器不支持通知，计划提醒只能页面内提示。";return}
+Notification.requestPermission().then(function(p){$("notifyOut").textContent=p==="granted"?"通知已开启，页面开着时到点提醒。":"未开启通知，计划提醒只能页面内提示。"})};
+setInterval(function(){var w=$("fWhen").value;if(!w)return;var t=new Date(w).getTime();
+if(Math.abs(Date.now()-t)<30000){toast("到计划发布时间了："+$("fTitle").value);
+if("Notification"in window&&Notification.permission==="granted")new Notification("晓寒发布提醒",{body:$("fTitle").value||"到计划发布时间了"})}},20000);
+$("btnScanOpen").onclick=function(){var u=$("scanManual").value.trim();if(/^https?:\/\//.test(u))window.open(u,"_blank");else toast("粘贴 http(s) 链接")};
+$("btnScan").onclick=function(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("scanOut").textContent="此浏览器不支持摄像头，请手动粘贴链接。";return}
+navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
+var v=$("scanVid");v.classList.remove("hidden");v.srcObject=stream;v.play();
+if(!("BarcodeDetector"in window)){$("scanOut").textContent="摄像头已打开，但浏览器无条码识别，请手动粘贴链接。";return}
+var det=new BarcodeDetector({formats:["qr_code"]});var timer=setInterval(function(){
+det.detect(v).then(function(codes){if(codes.length){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});v.classList.add("hidden");
+var val=codes[0].rawValue;$("scanOut").textContent="扫到："+val;if(/^https?:\/\//.test(val))window.open(val,"_blank")}}).catch(function(){})},600);
+}).catch(function(){$("scanOut").textContent="摄像头打不开（需 https 与授权），请手动粘贴链接。"})};
+$("btnShare").onclick=sharePanel;
+var rc=0,rt=0;$("btnAuthor").onclick=function(){copyText("710013903");toast("作者 QQ 710013903 已复制")};
+$("btnAuthor").oncontextmenu=function(e){e.preventDefault();var now=Date.now();rc=(now-rt<900)?rc+1:1;rt=now;
+if(rc>=3){rc=0;showDlg("<h2>开发者文档</h2><pre class='out'>"+esc(DEV_LOG)+"</pre><div class='row'><button class='btn' id='devExport'>导出 TXT</button><button class='btn' id='devShare'>一键分享</button></div>");
+$("devExport").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([DEV_LOG],{type:"text/plain"}));a.download="晓寒发布-开发者文档.txt";a.click()};
+$("devShare").onclick=sharePanel}};
+var touches=0,tt=0;$("btnAuthor").addEventListener("touchstart",function(e){if(e.touches.length===2){var now=Date.now();touches=(now-tt<900)?touches+1:1;tt=now;
+if(touches>=3){touches=0;$("btnAuthor").oncontextmenu({preventDefault:function(){}});$("btnAuthor").oncontextmenu({preventDefault:function(){}});$("btnAuthor").oncontextmenu({preventDefault:function(){}})}}});
+$("dlgClose").onclick=function(){$("dlg").close()};
+$("btnUp").onclick=function(){window.scrollBy({top:-innerHeight*0.85,behavior:"smooth"})};
+$("btnDown").onclick=function(){window.scrollBy({top:innerHeight*0.85,behavior:"smooth"})};
+document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest(".btn"):null;if(!b)return;
+var r=document.createElement("span");r.className="ripple";var rect=b.getBoundingClientRect(),s=Math.max(rect.width,rect.height);
+r.style.width=r.style.height=s+"px";r.style.left=(e.clientX-rect.left-s/2)+"px";r.style.top=(e.clientY-rect.top-s/2)+"px";
+b.appendChild(r);setTimeout(function(){r.remove()},600)});
+document.addEventListener("keydown",function(e){
+if(e.ctrlKey&&e.key.toLowerCase()==="s"){e.preventDefault();saveDraft()}
+else if(e.ctrlKey&&e.key==="Enter"){e.preventDefault();genCards()}
+else if(e.altKey&&/^[1-7]$/.test(e.key)){e.preventDefault();switchTab(["pub","drafts","history","platforms","tools","settings","help"][+e.key-1])}
+else if(e.ctrlKey&&e.key==="ArrowUp"){e.preventDefault();$("btnUp").click()}
+else if(e.ctrlKey&&e.key==="ArrowDown"){e.preventDefault();$("btnDown").click()}});
+renderAll();initBg()}
+function renderAll(){renderPlatPick();renderDrafts();renderHistory();renderPlatforms();renderTags()}
+window.XHFB={adapt:adapt,variants:variants,checkSensitive:checkSensitive,parseTags:parseTags,DEF_PLATFORMS:DEF_PLATFORMS,state:state};
+if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("tabs"))init();
+</script>
+</body></html>
